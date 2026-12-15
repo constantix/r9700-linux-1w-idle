@@ -22,3 +22,7 @@ These readings are firmware-reported SoC power, not wall power.
 On this board, Slot #2's CPU-to-switch link can wake from GPU runtime sleep at 2.5 GT/s x8 even though its Target Link Speed is still 32 GT/s x8. Linux is not capping the speed. The link is up, there is often no AER error, and the bandwidth interrupt only records the new speed. It does not retrain. A D3hot resume also does not take the D3cold power-up path that would retrain a bridge. The working idea is that hardware retrains itself on wake and can land at Gen 1 while software never asks again.
 
 A manual Retrain Link write brought that port back to 32 GT/s. This patch does the same check from the kernel: after resume, if the link is up but slower than its target, retrain toward that target. It does not stop the drop. It recovers it. On the running kernel the request ran 100 times with no logged failure, and the link was back at 32 GT/s afterward. That shows recovery is being requested, not that the hardware cause is fixed.
+
+## Related: Broadcom PEX880xx PCIe switch idle power
+
+If your R9700s sit behind a Broadcom PEX880xx PCIe Gen 4 switch (e.g., PEX88096), see [pex880xx-linux-idle](https://github.com/constantix/pex880xx-linux-idle) for the udev rule that allows the switch upstream port and parent Root Port to runtime-suspend to `D3hot` when idle.
