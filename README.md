@@ -8,8 +8,8 @@ Two different 1 W results are involved. After sleep and wake, the DF-Cstate allo
 
 | Commit | What it changes | Result |
 | --- | --- | --- |
-| VFCT initial PCI bus | Select the VBIOS entry using the bus number captured when the device was discovered | Fixes wrong VBIOS selection after PCI bus renumbering |
-| GFX12 compute-idle GFXOFF | Do not keep GFX12 from entering GFXOFF just because a compute context is idle | This is the change that produced about 1 W loaded idle |
+| VFCT initial PCI bus | Select the VBIOS entry using the bus number captured when the device was discovered | Fixes wrong VBIOS selection after PCI bus renumbering (Already in Linux Kernel 7.5+) |
+| GFX12 compute-idle GFXOFF | Do not keep GFX12 from entering GFXOFF just because a compute context is idle | This is the change that produced about 1 W loaded idle (Already in Linux Kernel 7.4+) |
 | DF-Cstate allow after BACO | After a successful BACO runtime resume, allow DF C-state again on AMD device `1002:7551` | Restores the low post-resume state. Suspend disallows DF C-state and stock resume never allows it again |
 | PCIe resume retrain | If a link resumes slower than its Target Link Speed, request a retrain | Recovers a Gen 1 link. It is not the 1 W fix |
 
