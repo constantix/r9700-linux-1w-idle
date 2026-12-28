@@ -12,7 +12,7 @@ Two different 1 W results are involved. After sleep and wake, the DF-Cstate allo
 | GFX12 compute-idle GFXOFF | Do not keep GFX12 from entering GFXOFF just because a compute context is idle | This is the change that produced about 1 W loaded idle, but the card doesn't stay in this state (Already in Linux Kernel 7.4+) |
 | DF-Cstate allow after BACO | After a successful BACO runtime resume, allow DF C-state again on AMD device `1002:7551` | Restores the low post-resume state. Suspend disallows DF C-state and stock resume never allows it again |
 | PCIe resume retrain | If a link resumes slower than its Target Link Speed, request a retrain | Recovers a Gen 1 link. It is not the 1 W fix |
-| Allow gfx12 switch upstream runtime D3 | Disable `quirk_amd_gfx12_swus_no_d3` / `quirk_amd_gfx12_swus_suspend` on `[1002:1478]` rev `2.4–2.5` (opt-in override) | Avoids ~7–8 W idle per R9700 (~30 W across 4 GPUs) from keeping the upstream port in `D0`. Trade-off: skips AMD's workaround for L1-exit PHY lock hangs |
+| Allow gfx12 switch upstream runtime D3 | Disable `quirk_amd_gfx12_swus_no_d3` / `quirk_amd_gfx12_swus_suspend` on `[1002:1478]` rev `2.4–2.5` (opt-in override) | Avoids ~7–8 W idle per R9700 from keeping the upstream port in `D0`. Trade-off: skips AMD's workaround for L1-exit PHY lock hangs (which I never experienced on these cards) |
 
 The GFXOFF behavior is already present in the base commit above, so that patch is the earlier change and is not meant to be applied again on top of this master snapshot. Patches `0001`, `0003`, and `0004` apply to that snapshot; `0005` applies to later `origin/master` kernels (e.g. `a79543c10`, 7.5 merge window) that include `quirk_amd_gfx12_swus_suspend`.
 
