@@ -1,0 +1,22 @@
+diff --git a/drivers/pci/quirks.c b/drivers/pci/quirks.c
+index 4d74db585..28429ee8f 100644
+--- a/drivers/pci/quirks.c
++++ b/drivers/pci/quirks.c
+@@ -2098,11 +2098,12 @@ DECLARE_PCI_FIXUP_FINAL(PCI_VENDOR_ID_AMD, 0x1639, quirk_ryzen_xhci_d3hot);
+ 
+ static bool quirk_amd_gfx12_swus_match(struct pci_dev *pdev)
+ {
+-	u8 major = FIELD_GET(AMD_NAVI_SWUS_REV_MAJOR, pdev->revision);
+-	u8 minor = FIELD_GET(AMD_NAVI_SWUS_REV_MINOR, pdev->revision);
+-
+-	/* gfx v12 sw.us revision id 2.4 - 2.5 */
+-	return major == 2 && minor >= 4 && minor <= 5;
++	/*
++	 * Local override: allow runtime D3 on gfx v12 switch upstream ports
++	 * [1002:1478] rev 2.4-2.5. Keeping these ports in D0 adds ~7-8 W idle
++	 * per R9700 (~30 W on 4 GPUs); revert this if you hit L1-exit hangs.
++	 */
++	return false;
+ }
+ 
+ /* Only log that the quirk applies, the suspend fixup below handles the flag */
