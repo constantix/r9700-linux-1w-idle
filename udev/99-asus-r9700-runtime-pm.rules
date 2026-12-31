@@ -1,0 +1,1 @@
+ACTION=="add|bind", SUBSYSTEM=="pci", DRIVER=="amdgpu", ATTR{vendor}=="0x1002", ATTR{device}=="0x7551", ATTR{subsystem_vendor}=="0x1043", ATTR{subsystem_device}=="0x0626", ATTR{power/control}="auto"
