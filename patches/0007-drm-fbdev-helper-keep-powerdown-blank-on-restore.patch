@@ -1,0 +1,29 @@
+diff --git a/drivers/gpu/drm/clients/drm_fbdev_helper.c b/drivers/gpu/drm/clients/drm_fbdev_helper.c
+--- a/drivers/gpu/drm/clients/drm_fbdev_helper.c
++++ b/drivers/gpu/drm/clients/drm_fbdev_helper.c
+@@ -123,7 +123,24 @@
+ 		return rpm_ret;
+ 
+ 	mutex_lock(&fb_helper->lock);
+-	if (force) {
++	if (fb_helper->info && fb_helper->info->blank == FB_BLANK_POWERDOWN) {
++		/*
++		 * Local: console is powerdown-blanked, keep the display off
++		 * instead of restoring an active mode. amdgpu fires a hotplug
++		 * event at the end of every runtime resume
++		 * (amdgpu_device_resume()), and restoring here would undo
++		 * fb_blank(FB_BLANK_POWERDOWN): DPMS stays On with an active
++		 * CRTC, which then blocks runtime suspend entirely
++		 * (amdgpu_runtime_idle_check_display() returns -EBUSY for any
++		 * active CRTC) and costs ~10-30 W on a display-attached card
++		 * under amdgpu.runpm=-2. Keypress unblank is unaffected:
++		 * fb_blank(FB_BLANK_UNBLANK) commits DPMS On itself, and
++		 * fbcon_unblank() calls it right after its mode-switch
++		 * set_var(). Probe results from the hotplug path are still
++		 * recorded, so a later unblank restores the right mode.
++		 */
++		ret = 0;
++	} else if (force) {
+ 		/*
+ 		 * Yes this is the _locked version which expects the master lock
+ 		 * to be held. But for forced restores we're intentionally
