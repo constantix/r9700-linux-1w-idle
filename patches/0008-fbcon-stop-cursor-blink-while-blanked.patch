@@ -1,0 +1,29 @@
+diff --git a/drivers/video/fbdev/core/fbcon.c b/drivers/video/fbdev/core/fbcon.c
+--- a/drivers/video/fbdev/core/fbcon.c
++++ b/drivers/video/fbdev/core/fbcon.c
+@@ -413,7 +413,14 @@
+ 	if (par->currcon != -1)
+ 		vc = vc_cons[par->currcon].d;
+ 
++	/*
++	 * Local: don't blink while blanked. If the VT and fbcon blank
++	 * states desync, do_blank_screen() early-returns and the cursor
++	 * work is never deleted; blinking then commits fbdev damage
++	 * forever and blocks runtime PM. Unblank re-arms the work.
++	 */
+ 	if (!par->cursor_blink_on ||
++	    info->blank != FB_BLANK_UNBLANK ||
+ 	    !vc || !con_is_visible(vc) ||
+ 	    fbcon_info_from_console(vc->vc_num) != info ||
+ 	    vc->vc_deccm != 1) {
+@@ -2347,7 +2354,9 @@
+ 	}
+ 
+ 	if (fbcon_is_active(vc, info)) {
+-		if (par->blank_state != FB_BLANK_UNBLANK) {
++		/* Also resync when only the fb is blanked (desync). */
++		if (par->blank_state != FB_BLANK_UNBLANK ||
++		    info->blank != FB_BLANK_UNBLANK) {
+ 			par->blank_state = FB_BLANK_UNBLANK;
+ 			fbcon_cursor(vc, true);
+ 			par->cursor_flash = true;
