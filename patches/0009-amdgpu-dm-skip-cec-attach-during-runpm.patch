@@ -1,0 +1,20 @@
+diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c
+index 14de70c5b..09d65aa44 100644
+--- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c
++++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c
+@@ -664,7 +664,14 @@ void amdgpu_dm_update_connector_after_detect(
+ 			drm_edid_connector_update(connector, aconnector->drm_edid);
+ 
+ 			amdgpu_dm_hdmi_cec_set_edid(aconnector);
+-			if (aconnector->dc_link->aux_mode)
++			/*
++			 * Calling drm_dp_cec_attach() during runtime resume
++			 * synchronously calls cec_register_adapter() with the
++			 * GPU as parent; __device_attach() then calls
++			 * pm_runtime_get_sync() on the GPU while it is still
++			 * in RPM_RESUMING, causing a self-deadlock.
++			 */
++			if (aconnector->dc_link->aux_mode && !adev->in_runpm)
+ 				drm_dp_cec_attach(&aconnector->dm_dp_aux.aux,
+ 						  connector->display_info.source_physical_address);
+ 		}
